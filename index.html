@@ -332,6 +332,28 @@
   .frozen-badge{position:absolute;top:29px;left:3px;z-index:4;font-size:10.5px;font-weight:1000;color:#fff;background:linear-gradient(180deg,#6fd3ff,#1f8fe0);border:2px solid #fff;border-radius:99px;padding:1px 6px}
   /* ============ 大廳 / 通用畫面 ============ */
   .hidden{display:none !important}
+  /* 主線故事 */
+  #storyOverlay{z-index:90}
+  .story-card{max-width:560px;text-align:left;padding:16px}
+  .story-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .story-head h3{margin:0;font-size:21px;flex:1}
+  .story-stage{border-radius:18px;min-height:250px;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:16px 10px 0;overflow:hidden;border:2px solid rgba(255,255,255,.45)}
+  .story-stage img{height:228px;max-width:48%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+  .story-stage img.solo{max-width:72%}
+  .story-dialogue{margin-top:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:13px 15px;min-height:104px}
+  .story-speaker{display:inline-block;font-weight:1000;color:#fff;background:linear-gradient(180deg,#2f8fe8,#1663c4);border-radius:999px;padding:3px 12px;font-size:13px;margin-bottom:7px}
+  .story-speaker.enemy{background:linear-gradient(180deg,#e0524d,#b42318)}
+  .story-speaker.narrator{background:linear-gradient(180deg,#8a6d1f,#6b520f)}
+  .story-text{font-size:16px;line-height:1.75;font-weight:700}
+  .story-dots{text-align:center;font-weight:1000;color:#ffe9a8;letter-spacing:4px;margin-top:10px}
+  .story-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px;margin-top:12px}
+  .story-chapter{border:2.5px solid var(--line);border-radius:17px;padding:10px;text-align:center;background:linear-gradient(180deg,#fff,#f2f9ff);cursor:pointer;font-family:inherit;color:inherit;width:100%}
+  .story-chapter:disabled{cursor:default;opacity:.55}
+  .story-chapter .sc-img{height:128px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:12px}
+  .story-chapter .sc-img img{height:99%;max-width:60%;object-fit:contain;object-position:bottom}
+  .story-chapter .sc-title{font-weight:1000;font-size:14.5px;margin-top:7px;line-height:1.35}
+  .story-chapter .sc-sub{font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.55}
+  @media (max-width:560px){.story-stage{min-height:210px}.story-stage img{height:192px}.story-text{font-size:15px}}
   .player-bar{position:sticky;top:8px;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
     background:linear-gradient(180deg,rgba(20,42,84,.94),rgba(13,32,68,.94));color:#fff;border:1.5px solid rgba(255,215,106,.65);
     border-radius:16px;padding:8px 12px;box-shadow:0 10px 24px rgba(13,32,68,.35);margin-bottom:12px}
@@ -803,6 +825,7 @@
         <button class="menu-btn dex" data-goto="dex"><span class="mb-ico">📖</span><span class="mb-t">圖鑑</span><span class="mb-s" id="lobbyDexSub">40 位可玩棋子・點卡看詳情</span></button>
         <button class="menu-btn shop" data-goto="shop"><span class="mb-ico">◆</span><span class="mb-t">商店</span><span class="mb-s">💎 寶石換 🎟️ 轉蛋券・🪙 金幣買基礎棋子</span></button>
         <button class="menu-btn protagonist-btn" id="btnChangeProtagonist"><span class="mb-ico">★</span><span class="mb-t">更換主角</span><span class="mb-s" id="lobbyProtagonistSub">主角被動與技能即時生效</span></button>
+        <button class="menu-btn story" data-goto="story"><span class="mb-ico">📖</span><span class="mb-t">主線故事</span><span class="mb-s" id="lobbyStorySub">通關後接劇情・已解鎖章節可重看</span></button>
         <button class="menu-btn help" data-goto="help" style="grid-column:1/-1"><span class="mb-ico">?</span><span class="mb-t">玩法說明</span><span class="mb-s">手棋・PASS・士氣・貨幣・推薦擺放</span></button>
       </div>
       <div class="card" style="margin-top:14px;text-align:left">
@@ -973,6 +996,17 @@
     </div>
   </section>
 
+  <!-- 主線故事 -->
+  <section id="view-story" class="view hidden" aria-label="主線故事">
+    <div class="card screen-card">
+      <h2>主線故事《星輝戰旗》</h2>
+      <p class="screen-sub">每通關一關，故事就往前走一章。已通關的章節隨時可以重看；還沒打到的先鎖著，不劇透。</p>
+      <p class="dex-count" id="storyCount"></p>
+      <div class="story-list" id="storyList"></div>
+      <div class="controls" style="margin-top:14px"><button class="btn btn-ghost" data-goto="lobby">回大廳</button><button class="btn btn-pass" data-goto="levels">去打關卡 ▶</button></div>
+    </div>
+  </section>
+
   <!-- 戰鬥 -->
   <section id="view-battle" class="view hidden" aria-label="戰鬥">
     <div class="battle-top">
@@ -1084,6 +1118,18 @@
   <button data-goto="dex"><span class="nav-ico">📖</span>圖鑑</button>
   <button data-goto="shop"><span class="nav-ico">◆</span>商店</button>
 </nav>
+<div class="reveal-overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-label="主線劇情">
+  <div class="reveal-card story-card">
+    <div class="story-head"><h3 id="storyTitle">主線劇情</h3><button class="btn btn-ghost btn-small" id="btnStorySkip">跳過 ≫</button></div>
+    <div class="story-stage" id="storyStage"></div>
+    <div class="story-dialogue"><span class="story-speaker" id="storySpeaker"></span><div class="story-text" id="storyText"></div></div>
+    <div class="story-dots" id="storyDots"></div>
+    <div class="controls" style="justify-content:space-between;margin-top:12px">
+      <button class="btn btn-ghost btn-small" id="btnStoryPrev">◀ 上一幕</button>
+      <button class="btn btn-pass btn-small" id="btnStoryNext" style="flex:1">下一幕 ▶</button>
+    </div>
+  </div>
+</div>
 <div class="reveal-overlay" id="tutorialOverlay" role="dialog" aria-label="新手教學">
   <div class="reveal-card" style="max-width:480px;text-align:left">
     <div id="tutorialBody"></div>
@@ -1990,10 +2036,15 @@ function finishBattle(result,reason){sfx(result==='win'?'win':(result==='lose'?'
       +(currentLevel+1<LEVELS.length&&levelUnlocked(currentLevel+1)?'<button class="btn btn-pass" id="btnNextLevel">'+(LEVELS[currentLevel+1].hidden?'挑戰隱藏關 ▶':'下一關 ▶')+'</button>'
         :(currentLevel+1<LEVELS.length?'<span class="reward">🔒 隱藏關「星界王座」需玩家 Lv.10（目前 Lv.'+playerLevel()+'，每升 1 級送寶石 +10）</span>'
         :'<span class="reward">已通關全部關卡（含隱藏關），恭喜！</span>'))
-      +'<button class="btn btn-ghost" id="btnRematch">重打本關</button>'+navBtns+'</div>';
+      +'<button class="btn btn-ghost" id="btnRematch">重打本關</button><button class="btn btn-ghost" id="btnStory">📖 主線劇情</button>'+navBtns+'</div>';
     log('<b>勝利！</b>'+stars+' 星，獲得金幣 +'+gold+'、經驗 +'+exp+(gems?'、寶石 +'+gems:'')+(tickets?'、轉蛋券 +'+tickets:'')+(lvReward.gems?'；升級 Lv.'+lvReward.to+' 獎勵寶石 +'+lvReward.gems+(lvReward.tickets?'、轉蛋券 +'+lvReward.tickets:''):'')+(lvReward.hidden?'；隱藏關「星界王座」已解鎖':'')+(unlockType&&firstClear?'，並解鎖基礎棋子「'+DEFS[unlockType].name+'」':'')+'。','good');
     var bn=document.getElementById('btnNextLevel');
     if(bn)bn.addEventListener('click',function(){startLevel(currentLevel+1);});
+    var bs=document.getElementById('btnStory');
+    if(bs)bs.addEventListener('click',function(){openStory(currentLevel);});
+    if(firstClear&&!(save.storySeen&&save.storySeen[currentLevel])){
+      setTimeout(function(){if(phase==='ended')openStory(currentLevel);},650);
+    }
   }else if(result==='lose'||result==='draw'){
     box.className='result show '+(result==='lose'?'lose':'draw');
     box.innerHTML='<h2>'+(result==='lose'?'敗北…小隊士氣潰散':'平局')+'</h2><p>'+moraleLine
@@ -2239,10 +2290,134 @@ var LEVELS=[
  {name:'咕嚕霸・決戰王座',moraleE:12,gold:800,exp:320,gems:30,deck:['gobking','captain','captain','darkmage','gargoyle','vampire','shaman','orc','warg','bat'],specials:[{kind:'spring',x:2,y:2},{kind:'flame',x:2,y:0},{kind:'chest',x:2,y:4}],note:'最終首領戰：哥布林王帶雙隊長與全菁英護駕，敵方士氣 12。泉水、火焰、寶箱全在中線——搶哪一格，決定勝負。首次通關送 3 張轉蛋券與 30 寶石！'},
  {name:'星界王座',hidden:true,moraleE:14,gold:1000,exp:400,gems:50,deck:['gobking','vampire','vampire','darkmage','darkmage','gargoyle','captain','shaman','orc','bat','warg'],specials:[{kind:'rock',x:2,y:0},{kind:'flame',x:2,y:2},{kind:'spring',x:2,y:4}],note:'隱藏關（玩家 Lv.10 解鎖）：哥布林王與雙吸血鬼、雙暗影法師、石像鬼同場，敵方士氣 14。中線火焰格增傷、泉水回復、岩石擋路——把最強牌組與三星打法都拿出來！首次通關送 3 張轉蛋券與 50 寶石。'}
 ];
+
+/* ================= 主線故事《星輝戰旗》 =================
+   每關通關後接一章（15 關＋隱藏關共 16 章），每章 3 幕圖片＋對話。
+   圖片直接用現有棋子圖（DEFS img），不另外載入素材。 */
+var STORY=[
+ {title:'第一章・村口的星光',bg:'linear-gradient(180deg,#8fd4ff,#e8f7ff 70%,#b7e3a8)',panels:[
+  {who:'旁白',kind:'narrator',imgs:['knight','gob'],text:'星輝村的守護旗「星輝戰旗」一夜之間被哥布林搶走，村口哨站也淪陷了。沒有戰旗，村子的星光結界正在一點一點變暗。'},
+  {who:'艾莉亞',imgs:['knight'],text:'小隊長，哨站已經奪回來了！不過旗子不在這裡……地上有拖痕，往林子裡去了。'},
+  {who:'星璃',imgs:['mage'],text:'星象顯示，戰旗被帶進地城深處。追吧——每往前一關，離旗子就近一步。'}]},
+ {title:'第二章・林間的伏擊',bg:'linear-gradient(180deg,#7ecb8f,#e6f7df 70%,#9fd08a)',panels:[
+  {who:'小葵',imgs:['archer','gobspear'],text:'林子裡全是槍兵的埋伏，還好我們沒排成一直線。見習法師也加入小隊了！'},
+  {who:'哥布林投石手',kind:'enemy',imgs:['slinger'],text:'嘿嘿，你們追不上的！咕嚕霸大王說了，戰旗要拿去換……換很多很多金幣！'},
+  {who:'艾莉亞',imgs:['knight','mage'],text:'換金幣？看來背後還有買家。先追上他們，答案就在地城裡。'}]},
+ {title:'第三章・礦坑深處的回音',bg:'linear-gradient(180deg,#5b6b8a,#c9d6ea 70%,#8a97ad)',panels:[
+  {who:'旁白',kind:'narrator',imgs:['skeleton','bat'],text:'廢棄礦坑裡，骷髏兵與洞窟蝙蝠盤據著通道。岩石擋住了中線，小隊靠長斧兵開路，硬是闖了過去。'},
+  {who:'星璃',imgs:['mage'],text:'等等……牆上的刻痕，是古代棋盤地城的棋譜。原來這座地城，是一盤沒下完的棋。'},
+  {who:'小葵',imgs:['archer'],text:'沒下完的棋？那我們現在下的每一步，算不算續局啊？'}]},
+ {title:'第四章・泉眼的祝福',bg:'linear-gradient(180deg,#7ed0ff,#e6fbff 70%,#a8e6d5)',panels:[
+  {who:'哥布林薩滿',kind:'enemy',imgs:['shaman','spider'],text:'泉水是我們的！毒蜘蛛，咬他們！……咦，怎麼咬不動？'},
+  {who:'艾莉亞',imgs:['knight','cleric'],text:'泉眼守住了。牧師說泉水裡有星輝的氣息——戰旗不久前經過這裡。'},
+  {who:'旁白',kind:'narrator',imgs:['slime'],text:'史萊姆黏糊糊地爬開，露出一串濕腳印，指向熔火裂谷的方向。'}]},
+ {title:'第五章・火焰試煉',bg:'linear-gradient(180deg,#ff9a5a,#ffe3c2 70%,#e07b4a)',panels:[
+  {who:'獸人蠻兵',kind:'enemy',imgs:['orc','warg'],text:'火焰格是勇者的試煉！站上去的人，攻擊變強，命也變薄——你們敢嗎？'},
+  {who:'小葵',imgs:['archer'],text:'敢啊，而且我們還帶了僧侶。燙傷有人補，座狼衝鋒有人擋。'},
+  {who:'星璃',imgs:['mage','monk'],text:'裂谷的火光裡，我看見王座的影子。哥布林王咕嚕霸，就在前面幾層。'}]},
+ {title:'第六章・寶箱裡的線索',bg:'linear-gradient(180deg,#ffd76a,#fff6da 70%,#e8c97a)',panels:[
+  {who:'哥布林隊長',kind:'enemy',imgs:['captain'],text:'寶箱不准碰！那是咕嚕霸大王的私房錢……啊，你們已經打開了。'},
+  {who:'艾莉亞',imgs:['knight'],text:'寶箱裡除了金幣，還有一封信：「戰旗送到星界王座，星輝之力歸我。」落款被燒掉了。'},
+  {who:'星璃',imgs:['mage'],text:'星界王座……那是傳說中棋盤地城的最後一格。有人想用戰旗，改寫整盤棋。'}]},
+ {title:'第七章・雙岩隘口',bg:'linear-gradient(180deg,#9db8d9,#eef4fc 70%,#7d97b5)',panels:[
+  {who:'旁白',kind:'narrator',imgs:['bat','warg'],text:'雙岩封住隘口兩端，蝙蝠與座狼從空中與地面同時先手突襲。小隊搶下中央泉水，穩住陣腳。'},
+  {who:'小葵',imgs:['archer','shieldman'],text:'盾兵往前一站，蝙蝠全往他身上撞。嘲諷這招，真的好用。'},
+  {who:'艾莉亞',imgs:['knight'],text:'隘口之後就是祭壇。薩滿們在舉行什麼儀式，星光越來越不穩了。'}]},
+ {title:'第八章・祭壇的暗影',bg:'linear-gradient(180deg,#4a2fa8,#b79ced 70%,#5a3fa8)',panels:[
+  {who:'暗影法師',kind:'enemy',imgs:['darkmage'],text:'星輝戰旗的力量，正在被祭壇一點一點抽走。你們來晚了，小隊長。'},
+  {who:'星璃',imgs:['mage','darkmage'],text:'不晚。抽走的星光還沒送到王座——只要打倒咕嚕霸，儀式就會中斷。'},
+  {who:'旁白',kind:'narrator',imgs:['shaman'],text:'雙薩滿的治療被集火打斷，祭壇的暗影散去，前方是要塞的大門。'}]},
+ {title:'第九章・要塞之門',bg:'linear-gradient(180deg,#8a97ad,#e8edf5 70%,#6b7a94)',panels:[
+  {who:'石像鬼',kind:'enemy',imgs:['gargoyle'],text:'要塞之門，由我守護。我的石膚刀槍不入，你們的攻擊只會先打在我身上。'},
+  {who:'艾莉亞',imgs:['knight','spearman'],text:'那就用貫通。槍兵，瞄準他身後——隊長和吸血鬼，一個都跑不掉。'},
+  {who:'小葵',imgs:['archer'],text:'門開了！裡面就是王座……我聽到咕嚕霸在打呼了。'}]},
+ {title:'第十章・哥布林王座',bg:'linear-gradient(180deg,#e0524d,#ffe0d2 70%,#b42318)',panels:[
+  {who:'哥布林王・咕嚕霸',kind:'enemy',imgs:['gobking'],text:'咕嚕！戰旗是我的！有了星輝之力，我就是地城之王，誰都不准搶！'},
+  {who:'星璃',imgs:['mage','knight'],text:'咕嚕霸，你被利用了。那封信的主人，只想讓你替他守著戰旗。'},
+  {who:'旁白',kind:'narrator',imgs:['gobking','archer'],text:'王座之戰落幕，咕嚕霸交出戰旗的一角——完整的戰旗，早已被送往更深處。真正的幕後黑手，還在下面。'}]},
+ {title:'第十一章・餘燼未熄',bg:'linear-gradient(180deg,#ff7a4a,#ffd9c2 70%,#8c4a2f)',panels:[
+  {who:'艾莉亞',imgs:['knight'],text:'王座之後還有路。餘燼裡全是先手部隊，看來對方不想讓我們喘氣。'},
+  {who:'哥布林隊長',kind:'enemy',imgs:['captain'],text:'大王輸了，但「那位大人」的命令還在！攔住他們，星界王座不容侵犯！'},
+  {who:'小葵',imgs:['archer'],text:'那位大人……到底是誰啊？走啦走啦，打下去就知道了。'}]},
+ {title:'第十二章・毒霧沼澤',bg:'linear-gradient(180deg,#6aa87a,#dff2df 70%,#4a7a5a)',panels:[
+  {who:'旁白',kind:'narrator',imgs:['spider','slime'],text:'毒霧沼澤裡，三隻毒蜘蛛與雙薩滿打著消耗戰。毒一回合一回合地磨，小隊靠泉水與治療硬撐了過去。'},
+  {who:'星璃',imgs:['mage'],text:'霧裡有星光的碎屑。戰旗被拆開了，一部分力量散在這一層。'},
+  {who:'艾莉亞',imgs:['knight','cleric'],text:'收集碎屑，繼續往下。每一層，我們都離真相更近。'}]},
+ {title:'第十三章・石像迴廊',bg:'linear-gradient(180deg,#7d8aa5,#e6ebf5 70%,#5a6a85)',panels:[
+  {who:'吸血鬼貴族',kind:'enemy',imgs:['vampire'],text:'迴廊的石像，是古代棋手的棋子。我們守在這裡，是為了不讓任何人走到最後一格。'},
+  {who:'小葵',imgs:['archer','vampire'],text:'斜線對斜線，看誰射得遠。不好意思，我的射程是 4 格。'},
+  {who:'星璃',imgs:['mage'],text:'古代棋手……原來「那位大人」，是想完成那盤沒下完的棋。'}]},
+ {title:'第十四章・暗影再臨',bg:'linear-gradient(180deg,#2f1f6b,#8a6fd9 70%,#3f2f8c)',panels:[
+  {who:'暗影法師',kind:'enemy',imgs:['darkmage'],text:'雙暗影法師的火力網，沒有人能站著通過。星界王座的大門，就此關閉！'},
+  {who:'艾莉亞',imgs:['knight','mage'],text:'分散站位，英雄晚一點下。火力網再密，也有縫隙——小隊長的落子，就是縫隙。'},
+  {who:'旁白',kind:'narrator',imgs:['gargoyle'],text:'暗影散盡，迴廊盡頭傳來沉重的腳步聲。咕嚕霸，帶著全菁英護駕，守在最後的王座前。'}]},
+ {title:'第十五章・決戰王座',bg:'linear-gradient(180deg,#ffb020,#fff0c2 70%,#e07b00)',panels:[
+  {who:'哥布林王・咕嚕霸',kind:'enemy',imgs:['gobking','captain'],text:'咕嚕……那位大人說，只要守住王座，就給我一座金山。這次，我不會再輸了！'},
+  {who:'星璃',imgs:['mage','knight','archer'],text:'咕嚕霸，金山是假的，戰旗的力量也快被抽乾了。讓開，我們去把真相奪回來。'},
+  {who:'旁白',kind:'narrator',imgs:['knight','mage'],text:'決戰落幕，戰旗完整奪回，星輝村的結界重新亮起。但王座之後，還有一道星光之門——星界王座，在等著小隊長。'}]},
+ {title:'隱藏章・星界王座',bg:'linear-gradient(180deg,#1a1446,#6a4fd9 70%,#2f1f6b)',panels:[
+  {who:'旁白',kind:'narrator',imgs:['seiei'],text:'星界王座上，古代棋手的殘局靜靜發光。原來「那位大人」，是守護殘局的星界意志——它只是想找一個，能下完這盤棋的人。'},
+  {who:'星詠',imgs:['seiei','mage'],text:'小隊長，你的每一枚落子，都在續寫這盤棋。最後一格，由你來下。'},
+  {who:'艾莉亞',imgs:['knight','archer'],text:'戰旗插回王座，星光灑滿地城。村子得救了，而我們的冒險——才正要開始！'}]}
+];
+var storyState=null;
+function storyUnlocked(i){return !!(save.cleared&&save.cleared[i]);}
+function openStory(levelIdx){
+  if(levelIdx<0||levelIdx>=STORY.length)return;
+  storyState={level:levelIdx,panel:0};
+  renderStory();
+  document.getElementById('storyOverlay').classList.add('show');
+}
+function closeStory(markSeen){
+  if(storyState&&markSeen){
+    if(!save.storySeen||typeof save.storySeen!=='object')save.storySeen={};
+    if(!save.storySeen[storyState.level]){save.storySeen[storyState.level]=true;persist();}
+  }
+  storyState=null;
+  document.getElementById('storyOverlay').classList.remove('show');
+  renderStoryList();
+}
+function renderStory(){
+  if(!storyState)return;
+  var ch=STORY[storyState.level],pn=ch.panels[storyState.panel];
+  document.getElementById('storyTitle').textContent=ch.title+'（第 '+(storyState.level+1)+' 關・'+LEVELS[storyState.level].name+'）';
+  var stage=document.getElementById('storyStage');
+  stage.style.background=ch.bg;
+  stage.innerHTML=pn.imgs.map(function(k){
+    return '<img class="'+(pn.imgs.length===1?'solo':'')+'" src="'+DEFS[k].img+'" alt="'+DEFS[k].name+'">';
+  }).join('');
+  var sp=document.getElementById('storySpeaker');
+  sp.textContent=pn.who;sp.className='story-speaker'+(pn.kind?' '+pn.kind:'');
+  document.getElementById('storyText').textContent=pn.text;
+  document.getElementById('storyDots').textContent=ch.panels.map(function(_,i){return i===storyState.panel?'●':'○';}).join('');
+  document.getElementById('btnStoryPrev').disabled=storyState.panel===0;
+  document.getElementById('btnStoryNext').textContent=storyState.panel>=ch.panels.length-1?'看完了，關閉 ✓':'下一幕 ▶';
+}
+function renderStoryList(){
+  var el=document.getElementById('storyList');if(!el)return;
+  var unlocked=0;
+  el.innerHTML=STORY.map(function(ch,i){
+    var open=storyUnlocked(i);if(open)unlocked++;
+    var cover=ch.panels[0].imgs[0];
+    return '<button type="button" class="story-chapter" data-story="'+i+'"'+(open?'':' disabled')+' aria-label="'+ch.title+(open?'，點我重看':'，尚未解鎖')+'">'
+      +'<span class="sc-img" style="display:flex;background:'+ch.bg+'"><img src="'+DEFS[cover].img+'" alt=""></span>'
+      +'<span class="sc-title" style="display:block">'+(open?ch.title:'🔒 ？？？')+'</span>'
+      +'<span class="sc-sub" style="display:block">'+(LEVELS[i].hidden?'隱藏關':'第 '+(i+1)+' 關')+'・'+LEVELS[i].name+'<br>'
+      +(open?((save.storySeen&&save.storySeen[i])?'✓ 已看過・點我重看':'★ 新劇情・點我觀看'):'通關本關後解鎖')+'</span></button>';
+  }).join('');
+  el.querySelectorAll('[data-story]').forEach(function(b){
+    b.addEventListener('click',function(){openStory(Number(b.getAttribute('data-story')));});
+  });
+  var cnt=document.getElementById('storyCount');
+  if(cnt)cnt.textContent='已解鎖 '+unlocked+' / '+STORY.length+' 章';
+  var sub=document.getElementById('lobbyStorySub');
+  if(sub)sub.textContent='已解鎖 '+unlocked+' / '+STORY.length+' 章・通關接劇情，可重看';
+}
+
 function defaultSave(){
   return {gold:300,gems:10,tickets:1,exp:0,levelRewardClaimed:1,unlocked:1,stars:{},cleared:{},threeStar:{},
     owned:{},pity:0,totalDraws:0,deck:initialDeck(null),protagonist:null,deckNotice:'',
-    pieceLevel:{},shopLog:[],hintOn:true,soundOn:true,bgmOn:true,tutorialDone:false,
+    pieceLevel:{},shopLog:[],storySeen:{},hintOn:true,soundOn:true,bgmOn:true,tutorialDone:false,
     basicCopies:{swordsman:3,spearman:2,cleric:2,rogue:2,shieldman:1,crossbowman:1,scout:1,apprentice:1,axeman:1,monk:1}};
 }
 var save=defaultSave();
@@ -2252,6 +2427,7 @@ try{
     var d0=defaultSave();for(var k in d0){if(parsed[k]!==undefined)d0[k]=parsed[k];}save=d0;
     if(!save.basicCopies||typeof save.basicCopies!=='object')save.basicCopies=defaultSave().basicCopies;
     if(!save.owned||typeof save.owned!=='object')save.owned={};
+    if(!save.storySeen||typeof save.storySeen!=='object'||Array.isArray(save.storySeen))save.storySeen={};
     if(Array.isArray(save.deck))save.deck.forEach(function(t){
       if(catOf(t)==='mob'){var n=save.deck.filter(function(x){return x===t;}).length;
         if((save.basicCopies[t]||1)<n)save.basicCopies[t]=Math.min(3,n);}
@@ -2344,7 +2520,7 @@ function showView(name){
   if(!save.protagonist)name='protagonist';
   if(currentView==='battle'&&name!=='battle'&&timer){clearTimeout(timer);timer=null;if(phase==='enemy'||phase==='battle')phase='place';}
   currentView=name;
-  ['lobby','levels','gacha','deck','dex','help','battle','protagonist','shop'].forEach(function(v){
+  ['lobby','levels','gacha','deck','dex','help','battle','protagonist','shop','story'].forEach(function(v){
     document.getElementById('view-'+v).classList.toggle('hidden',v!==name);
   });
   document.querySelectorAll('.bottom-nav button').forEach(function(b){
@@ -2356,6 +2532,7 @@ function showView(name){
   if(name==='gacha'){renderGachaPool();refreshGacha();}
   if(name==='protagonist')renderProtagonist();
   if(name==='shop')renderShop();
+  if(name==='story')renderStoryList();
   window.scrollTo(0,0);
 }
 function nextLevelIdx(){
@@ -2413,6 +2590,8 @@ function refreshChrome(){
   if(badge){badge.textContent=save.tickets;badge.classList.toggle('show',save.tickets>0);}
   var deckSub=document.getElementById('lobbyDeckSub');
   if(deckSub)deckSub.textContent='出戰 '+save.deck.length+' 枚・成本 '+deckCost(save.deck)+' / '+COST_CAP+'・自由編組';
+  var storySub=document.getElementById('lobbyStorySub');
+  if(storySub)storySub.textContent='已解鎖 '+clearedCount()+' / '+STORY.length+' 章・通關接劇情，可重看';
   var dexSub=document.getElementById('lobbyDexSub');
   if(dexSub)dexSub.textContent=playableTypes().length+' 位可玩棋子・已擁有 '+playableTypes().filter(isOwned).length+' 位';
   document.getElementById('lobbyGachaSub').textContent='🎟️ 持有轉蛋券 '+save.tickets+' 張'+(save.tickets>0?'，可以抽了！':'，通關可獲得');
@@ -2952,6 +3131,7 @@ function importSaveText(text){
   d.unlocked=Math.min(Math.max(1,d.unlocked||1),LEVELS.length);
   if(!d.basicCopies||typeof d.basicCopies!=='object')d.basicCopies=defaultSave().basicCopies;
   if(!d.owned||typeof d.owned!=='object')d.owned={};
+  if(!d.storySeen||typeof d.storySeen!=='object'||Array.isArray(d.storySeen))d.storySeen={};
   if(d.protagonist&&HEROES.indexOf(d.protagonist)<0)d.protagonist=null;
   save=d;
   if(!Array.isArray(save.deck)||validateDeck(save.deck).length)save.deck=repairDeck(save.deck);
@@ -3099,6 +3279,16 @@ document.getElementById('btnTutNext').addEventListener('click',function(){
   sfx('click');if(tutIdx<TUT.length-1){tutIdx++;renderTut();}else closeTutorial();
 });
 document.getElementById('btnTutSkip').addEventListener('click',closeTutorial);
+document.getElementById('btnStoryNext').addEventListener('click',function(){
+  if(!storyState)return;
+  if(storyState.panel>=STORY[storyState.level].panels.length-1)closeStory(true);
+  else{storyState.panel++;renderStory();}
+});
+document.getElementById('btnStoryPrev').addEventListener('click',function(){
+  if(storyState&&storyState.panel>0){storyState.panel--;renderStory();}
+});
+document.getElementById('btnStorySkip').addEventListener('click',function(){closeStory(true);});
+document.getElementById('storyOverlay').addEventListener('click',function(e){if(e.target===this)closeStory(true);});
 
 /* ================= BGM（Video Dungeon Crawl - Kevin MacLeod, CC BY 4.0） ================= */
 var bgmAudio=new Audio();
