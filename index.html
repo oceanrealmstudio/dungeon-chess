@@ -712,12 +712,28 @@
     .btn-hero-skill{flex:1 1 100%}
   }
 
-  /* 手機棋子立繪修復：aspect-ratio 格子在部分手機瀏覽器不會把高度傳給 flex 子元素，
-     改用絕對定位填滿格子，確保 figure 有高度、立繪不消失 */
-  .cell>.token{position:absolute;inset:0;width:100%;height:100%}
-  .token .figure{flex:1 1 0;min-height:0}
-  .token .nameplate{flex:0 0 auto}
-  .figure img.standee{height:108%;width:auto;max-width:140%}
+  /* 手機棋子立繪修復 v2：不依賴 flex 高度傳遞、不用 inset 簡寫（舊版 Samsung Internet 相容），
+     token／figure／立繪／名牌全部絕對定位填滿格子，立繪以 width/height:100% + object-fit 顯示全身 */
+  .cell>.token{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;display:block}
+  .token .figure{position:absolute;top:0;right:0;bottom:36px;left:0;min-height:0}
+  .figure img.standee{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom;transform:none}
+  .token.enemy .figure img.standee{transform:scaleX(-1)}
+  .token .nameplate{position:absolute;left:2px;right:2px;bottom:2px;margin:0}
+  .token::before{bottom:40px}
+  .cell .ghost{top:0;bottom:36px;height:auto;width:100%;left:0;transform:none;object-fit:contain;object-position:center bottom}
+  .token .nameplate{padding:2px 3px 3px}
+  .token .name{font-size:10px;line-height:1.1}
+  .token .hpbar{height:5px;margin-top:2px}
+  .token .hpnum{font-size:8.5px;line-height:1.25;white-space:nowrap;overflow:hidden}
+  @media (max-width:860px){
+    .cell{aspect-ratio:1/1.45}
+    .token .figure{bottom:34px}
+    .cell .ghost{bottom:34px}
+    .token .name{font-size:9px}
+    .token .hpnum{font-size:7px;letter-spacing:-.5px}
+    .token .order-badge{min-width:16px;height:16px;font-size:9px;top:1px;left:1px;border-width:1.5px}
+    .token .morale-badge{height:16px;font-size:9px;top:1px;right:1px;padding:0 4px;border-width:1.5px}
+  }
 </style>
 </head>
 <body>
