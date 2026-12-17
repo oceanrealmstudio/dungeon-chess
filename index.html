@@ -430,7 +430,6 @@
 .pool-card:active{transform:scale(.98)}
 .pool-card .pc-more{color:#2b7cd3;font-weight:1000}
   .pool-card img{height:130px;max-width:100%;object-fit:contain;object-position:bottom}
-  .pool-card.unowned img{filter:brightness(0) opacity(.32)}
   .pool-card .pc-name{font-weight:1000;font-size:14.5px;margin-top:4px}
   .pool-card .pc-sub{font-size:11.5px;color:var(--muted);font-weight:800;line-height:1.5}
   /* 揭曉 */
@@ -510,7 +509,6 @@
   .dex-card .dc-img{height:148px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:12px;background:radial-gradient(circle at 50% 10%,#fff 0%,#cfeaff 58%,#9fd2ff 100%)}
   .dex-card.enemy-card .dc-img{background:radial-gradient(circle at 50% 10%,#fff 0%,#ffe0d2 58%,#ffbfae 100%)}
   .dex-card .dc-img img{height:99%;max-width:112%;object-fit:contain;object-position:bottom;pointer-events:none}
-  .dex-card.unowned .dc-img img{filter:brightness(0) opacity(.3)}
   .dex-card .dc-name{font-weight:1000;font-size:14.5px;margin-top:7px;line-height:1.3}
   .dex-card .dc-sub{font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.55}
   .dex-card .dc-stats{font-size:12px;font-weight:900;color:#33456b;line-height:1.55}
@@ -904,7 +902,7 @@
     </div>
     <div class="card screen-card" style="margin-top:14px">
       <h2>棋子圖鑑</h2>
-      <p class="screen-sub">共 40 位可玩棋子（英雄 3＋基礎 10＋轉蛋 27）與 16 位敵方棋子（含首領）。三位英雄只有所選主角初始擁有，另外兩位是轉蛋 SR，未擁有時以剪影顯示。敵方棋子遇過後解鎖圖鑑條目，未遇過以剪影顯示。未擁有的棋子標示取得方式：部分基礎棋子通關指定關卡解鎖，不必只靠轉蛋。點卡片看詳情，黃格小圖是棋步範圍（黑格是棋子本身）。</p>
+      <p class="screen-sub">共 40 位可玩棋子（英雄 3＋基礎 10＋轉蛋 27）與 16 位敵方棋子（含首領）。三位英雄只有所選主角初始擁有，另外兩位是轉蛋 SR。所有棋子不論是否擁有都直接顯示彩色立繪，未擁有的會標示取得方式。未擁有的棋子標示取得方式：部分基礎棋子通關指定關卡解鎖，不必只靠轉蛋。點卡片看詳情，黃格小圖是棋步範圍（黑格是棋子本身）。</p>
       <div class="dex-tools" id="dexFilter" role="group" aria-label="圖鑑分類篩選">
         <button class="chip active" data-dexfilter="all">全部</button>
         <button class="chip" data-dexfilter="hero">英雄</button>
@@ -2037,7 +2035,7 @@ function dexRow(type){
   var owned=isOwned(type);
   var inDeck=save.deck.filter(function(t){return t===type;}).length;
   return '<div class="dex-row'+(c==='enemy'?' enemy-row':'')+'">'
-    +'<span class="dex-thumb"><img class="'+(c==='enemy'?'flip':'')+'" src="'+d.img+'" alt="'+d.name+' 完整全身"'+(owned?'':' style="filter:brightness(0) opacity(.32)"')+'></span>'
+    +'<span class="dex-thumb"><img class="'+(c==='enemy'?'flip':'')+'" src="'+d.img+'" alt="'+d.name+' 完整全身"'+'></span>'
     +'<span class="dex-info"><span class="dn">'+d.name+' '+rarityBadge(type)+(save.protagonist===type?' <span class="hero-badge">★ 主角</span>':'')+(c!=='enemy'&&owned?' Lv.'+pieceLevelOf(type):'')
     +'<span class="mv" style="background:'+(d.side==='P'?'#1663c4':'#b42318')+'">♥ '+d.morale+'</span></span>'
     +'<span class="ds" style="display:block">HP '+st.hp+'・'+atkText(d,type)+'・'+d.rangeLabel+(c!=='enemy'?'・成本 '+costOf(type):'')+(inDeck?'・牌組 ×'+inDeck:'')+'</span>'
@@ -2112,7 +2110,7 @@ function showDetail(type){
   }
   card.innerHTML='<span class="rarity '+(c==='hero'?'hero-r':(d.rarity||'mob'))+'" style="font-size:14px;padding:4px 15px">'
     +(c==='hero'?'英雄・SR':(d.rarity||catLabel(type)))+'</span>'
-    +'<img src="'+d.img+'" alt="'+d.name+' 完整全身立繪"'+(owned?'':' style="filter:brightness(0) opacity(.3)"')+'>'
+    +'<img src="'+d.img+'" alt="'+d.name+' 完整全身立繪"'+'>'
     +'<h3>'+d.name+(save.protagonist===type?' <span class="hero-badge">★ 主角</span>':'')+'</h3>'
     +'<div class="rc-sub">'+catLabel(type)+'・'+d.cls+'・'+ownedLine(type)+(inDeck?'・出戰牌組 ×'+inDeck:'')+'<br>'
     +'HP '+st.hp+'・'+atkText(d,type)+'・士氣價值 ♥ '+d.morale+(c!=='enemy'?'・編組成本 '+costOf(type)+'・入組上限 '+maxCopies(type)+' 枚':'')
@@ -2382,10 +2380,10 @@ function refreshChrome(){
   var others=HEROES.filter(function(t){return t!==pro;});
   var li=document.getElementById('lobbyImgLeft'),lc=document.getElementById('lobbyImgCenter'),lr=document.getElementById('lobbyImgRight');
   if(li&&lc&&lr){li.src=DEFS[others[0]].img;li.alt=DEFS[others[0]].name+'完整全身';
-    li.style.filter=isOwned(others[0])?'':'brightness(0) opacity(.35)';
+    li.style.filter='';
     lc.src=pd.img;lc.alt='主角'+pd.name+'完整全身';lc.style.filter='';
     lr.src=DEFS[others[1]].img;lr.alt=DEFS[others[1]].name+'完整全身';
-    lr.style.filter=isOwned(others[1])?'':'brightness(0) opacity(.35)';}
+    lr.style.filter='';}
   var plate=document.getElementById('lobbyProtagonistName');
   if(plate)plate.textContent='★ 主角・'+pd.cls.split('・')[0]+' '+pd.name+'（'+pp.title+'）';
   var psub=document.getElementById('lobbyProtagonistSub');
@@ -2461,7 +2459,7 @@ function renderLevelInfo(){
   var recs=recommendForLevel(i);
   var recRows=recs.map(function(r){
     var d=DEFS[r.type],owned=isOwned(r.type);
-    return '<div class="recommend-row"><img src="'+d.img+'" alt="'+d.name+' 完整全身"'+(owned?'':' style="filter:brightness(0) opacity(.32)"')+'>'
+    return '<div class="recommend-row"><img src="'+d.img+'" alt="'+d.name+' 完整全身"'+'>'
       +'<span class="rr-info"><b>'+d.name+'</b> '+rarityBadge(r.type)+' '
       +(owned?'<span class="owned-tag">已擁有</span>':'<span class="unowned-tag">未擁有・'+obtainText(r.type)+'</span>')
       +'<br>'+r.reason+'</span></div>';
