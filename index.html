@@ -711,6 +711,13 @@
     .hero-bar{flex-wrap:wrap}
     .btn-hero-skill{flex:1 1 100%}
   }
+
+  /* 手機棋子立繪修復：aspect-ratio 格子在部分手機瀏覽器不會把高度傳給 flex 子元素，
+     改用絕對定位填滿格子，確保 figure 有高度、立繪不消失 */
+  .cell>.token{position:absolute;inset:0;width:100%;height:100%}
+  .token .figure{flex:1 1 0;min-height:0}
+  .token .nameplate{flex:0 0 auto}
+  .figure img.standee{height:108%;width:auto;max-width:140%}
 </style>
 </head>
 <body>
