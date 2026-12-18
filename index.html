@@ -434,6 +434,17 @@
   .gacha-stage p{margin:0 0 14px;font-weight:800;font-size:13.5px;color:#ffe9fb}
   .btn-draw{background:linear-gradient(180deg,#ffd21f,#ff8a00);color:#4a2600;border:0;border-radius:16px;padding:15px 34px;font-size:19px;font-weight:1000;font-family:inherit;cursor:pointer;box-shadow:0 10px 22px rgba(255,150,0,.5)}
   .btn-draw:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .draw-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn-draw.ten{background:linear-gradient(180deg,#ff7ad9,#b832ff);color:#fff;box-shadow:0 10px 22px rgba(184,50,255,.5)}
+  .reveal-card.ten{width:min(720px,100%)}
+  .ten-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+  .ten-item{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:8px 4px 10px}
+  .ten-item.rar-SSR{border-color:#ffd21f;background:rgba(255,210,31,.25);box-shadow:0 0 14px rgba(255,210,31,.55)}
+  .ten-item.rar-SR{border-color:#c99aff}
+  .ten-grid img{height:104px;max-width:96%;object-fit:contain;object-position:bottom}
+  .ten-name{font-weight:1000;font-size:13px;line-height:1.35}
+  .ten-sub{font-weight:900;font-size:11.5px;line-height:1.5}
+  @media (max-width:560px){.ten-grid{grid-template-columns:repeat(2,1fr)}.ten-grid img{height:120px}}
   .pity-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;max-width:420px;margin:12px auto 4px}
   .pity-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb3e2,#ffd21f)}
   .rate-table{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -923,8 +934,11 @@
     <div class="gacha-stage">
       <div class="summon-ring"><span class="gacha-egg" aria-hidden="true">✦</span></div>
       <h2>星輝召喚陣</h2>
-      <p>消耗 1 張轉蛋券，召喚一位新棋子加入小隊！重複棋子自動升星變強。</p>
-      <button class="btn-draw" id="btnDraw">單抽召喚（🎟️ 券 ×1）</button>
+      <p>消耗轉蛋券召喚新棋子加入小隊！重複棋子自動升星變強。十連抽需持有 10 張券，保底逐抽累計。</p>
+      <div class="draw-btns">
+        <button class="btn-draw" id="btnDraw">單抽召喚（🎟️ 券 ×1）</button>
+        <button class="btn-draw ten" id="btnDraw10">十連抽（🎟️ 券 ×10）</button>
+      </div>
       <div class="pity-bar"><i id="pityFill" style="width:0%"></i></div>
       <p id="pityText" style="margin:2px 0 0"></p>
       <p id="gachaTicketText" style="margin:6px 0 0"></p>
@@ -2791,10 +2805,12 @@ function renderLevelInfo(){
 }
 /* ================= 轉蛋 ================= */
 function refreshGacha(){
-  document.getElementById('gachaTicketText').textContent='🎟️ 持有轉蛋券：'+save.tickets+' 張'+(save.tickets<=0?'（券不足，通關關卡可獲得）':'');
+  document.getElementById('gachaTicketText').textContent='🎟️ 持有轉蛋券：'+save.tickets+' 張'
+    +(save.tickets<=0?'（券不足，通關關卡可獲得）':(save.tickets<10?'（十連抽需 10 張，還差 '+(10-save.tickets)+' 張）':'（可以十連抽了！）'));
   document.getElementById('pityText').textContent='SSR 保底進度：'+save.pity+' / 10'+(save.pity>=9?'（下一抽必出 SSR！）':'');
   document.getElementById('pityFill').style.width=(save.pity*10)+'%';
   document.getElementById('btnDraw').disabled=save.tickets<1;
+  document.getElementById('btnDraw10').disabled=save.tickets<10;
 }
 function renderGachaPool(){
   var el=document.getElementById('gachaPool');if(!el)return;
@@ -2813,9 +2829,10 @@ function renderGachaPool(){
     card.addEventListener('click',function(){showDetail(card.getAttribute('data-pooltype'));});
   });
 }
-function drawGacha(){
-  if(save.tickets<1)return;
-  sfx('gacha');
+/* 單抽核心：扣 1 券、逐抽結算保底（pity>=9 必 SSR 並歸零，否則未出 SSR 累計 +1）、
+   重複升星、滿星轉金幣。十連就是依序呼叫 10 次，保底與重複升星自然正確。
+   不做存檔與畫面更新，由呼叫端統一處理。呼叫前須確認券足夠。 */
+function drawOne(){
   save.tickets--;save.totalDraws++;
   var rarity;
   if(save.pity>=9)rarity='SSR';
@@ -2823,13 +2840,21 @@ function drawGacha(){
   if(rarity==='SSR')save.pity=0;else save.pity++;
   var pool=RARITY_POOL[rarity];
   var type=pool[Math.floor(Math.random()*pool.length)];
-  var d=DEFS[type];
   var curStars=save.owned[type]||(isOwned(type)?1:0); // 主角本人視為已擁有 1 星，抽到升星
   var isDup=curStars>0;
   var capped=false;
   if(isDup){
     if(curStars<5)save.owned[type]=curStars+1;else capped=true;
   }else save.owned[type]=1;
+  if(capped)save.gold+=100;
+  return {type:type,rarity:rarity,isDup:isDup,capped:capped,stars:save.owned[type]};
+}
+function drawGacha(){
+  if(save.tickets<1)return;
+  sfx('gacha');
+  var res=drawOne();
+  var type=res.type,rarity=res.rarity,isDup=res.isDup,capped=res.capped;
+  var d=DEFS[type];
   persist();refreshChrome();refreshGacha();renderGachaPool();
   var st=S(type);
   var card=document.getElementById('revealCard');
@@ -2844,7 +2869,45 @@ function drawGacha(){
     +rangeIconHTML(type)
     +'<div class="controls"><button class="btn btn-pass" id="btnRevealDeck">去編入牌組</button>'
     +'<button class="btn btn-ghost" id="btnRevealClose">收下</button></div>';
-  if(capped){save.gold+=100;persist();refreshChrome();}
+  document.getElementById('revealOverlay').classList.add('show');
+  document.getElementById('btnRevealClose').addEventListener('click',function(){
+    document.getElementById('revealOverlay').classList.remove('show');
+  });
+  document.getElementById('btnRevealDeck').addEventListener('click',function(){
+    document.getElementById('revealOverlay').classList.remove('show');
+    showView('deck');
+  });
+}
+function drawTen(){
+  if(save.tickets<10){showToast('🎟️ 轉蛋券不足：十連抽需要 10 張，你目前有 '+save.tickets+' 張');return;}
+  sfx('gacha');
+  var results=[];
+  for(var i=0;i<10;i++)results.push(drawOne());
+  persist();refreshChrome();refreshGacha();renderGachaPool();
+  var counts={SSR:0,SR:0,R:0},newCount=0,goldBack=0;
+  results.forEach(function(r){counts[r.rarity]++;if(!r.isDup)newCount++;if(r.capped)goldBack+=100;});
+  var card=document.getElementById('revealCard');
+  card.className='reveal-card ten'+(counts.SSR>0?' ssr':'');
+  card.innerHTML='<div style="font-size:30px" aria-hidden="true">✦ ✦ ✦</div>'
+    +'<h3>十連抽結果</h3>'
+    +'<div class="rc-sub">SSR ×'+counts.SSR+'・SR ×'+counts.SR+'・R ×'+counts.R
+    +(newCount?'・新棋子 '+newCount+' 位':'')
+    +(goldBack?'・滿星重複轉化金幣 +'+goldBack:'')
+    +'<br>保底進度 '+save.pity+' / 10・剩餘轉蛋券 '+save.tickets+' 張</div>'
+    +'<div class="ten-grid">'
+    +results.map(function(r){
+      var d=DEFS[r.type];
+      return '<div class="ten-item rar-'+r.rarity+'">'
+        +'<span class="rarity '+(catOf(r.type)==='hero'?'hero-r':r.rarity)+'" style="font-size:12px;padding:2px 10px">'+(catOf(r.type)==='hero'?'英雄・SR':r.rarity)+'</span>'
+        +'<img src="'+d.img+'" alt="'+d.name+' 完整全身立繪">'
+        +'<div class="ten-name">'+d.name+'</div>'
+        +'<div class="stars" style="font-size:13px">'+starText(r.stars)+'</div>'
+        +'<div class="ten-sub">'+(r.capped?'滿星・金幣 +100':(r.isDup?'重複・已升星':'✨ 新加入'))+'</div>'
+        +'</div>';
+    }).join('')
+    +'</div>'
+    +'<div class="controls"><button class="btn btn-pass" id="btnRevealDeck">去編入牌組</button>'
+    +'<button class="btn btn-ghost" id="btnRevealClose">全部收下</button></div>';
   document.getElementById('revealOverlay').classList.add('show');
   document.getElementById('btnRevealClose').addEventListener('click',function(){
     document.getElementById('revealOverlay').classList.remove('show');
@@ -3309,6 +3372,7 @@ hintBtn.addEventListener('click',function(){
 });
 refreshHintBtn();
 document.getElementById('btnDraw').addEventListener('click',drawGacha);
+document.getElementById('btnDraw10').addEventListener('click',drawTen);
 document.getElementById('revealOverlay').addEventListener('click',function(e){
   if(e.target===this)this.classList.remove('show');
 });
