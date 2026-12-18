@@ -982,6 +982,8 @@
   .board.guild-board .cell .tile-icon svg{width:52%;max-width:34px}
   .board.guild-board .cell .tile-icon .tile-label{font-size:8px;line-height:1.15;padding:1px 5px;white-space:nowrap}
   .board.guild-board .cell.special-spring .coord{display:none}
+  /* 公會戰推薦標籤修正 2026-12-18：7×7 格子窄，標籤縮小塞進格內不被 overflow 裁掉 */
+  .board.guild-board .rec-star{top:1px;font-size:8px;line-height:1.25;padding:0 2px;border-width:1.5px;max-width:calc(100% - 2px);box-sizing:border-box;letter-spacing:-.3px}
 </style>
 </head>
 <body>
