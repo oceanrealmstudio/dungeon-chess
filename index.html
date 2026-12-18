@@ -782,6 +782,30 @@
   .dex-card.rar-SR .dc-img img,.pool-card.rar-SR img{filter:drop-shadow(0 0 5px rgba(168,85,247,.55))}
   @keyframes ssrGlow{0%,100%{box-shadow:0 0 0 2px #fde68a,0 0 16px rgba(245,158,11,.5)}50%{box-shadow:0 0 0 3px #fcd34d,0 0 30px rgba(245,158,11,.85)}}
   @media (prefers-reduced-motion: reduce){.dex-card.rar-SSR,.pool-card.rar-SSR{animation:none}}
+
+  /* 強化頁＋圖鑑大立繪 */
+  .menu-btn.enhance{background:linear-gradient(135deg,#fff3d6,#ffd76a)}
+  .enhance-list{display:flex;flex-direction:column;gap:10px}
+  .enhance-row{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:10px;background:#fbfdff}
+  .enhance-row.highlight{border-color:#ffb020;box-shadow:0 0 0 3px rgba(255,176,32,.35)}
+  .enhance-thumb{width:72px;height:96px;flex:0 0 72px;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,#e8f4ff,#bcdfff);overflow:hidden}
+  .enhance-thumb img{height:98%;max-width:118%;object-fit:contain;object-position:bottom}
+  .enhance-info{flex:1;min-width:0;line-height:1.55}
+  .enhance-info .en-name{font-weight:1000;font-size:16px}
+  .enhance-info .en-sub{font-size:12.5px;color:var(--muted);font-weight:800}
+  .enhance-info .en-next{font-size:13px;font-weight:900;color:#1663c4}
+  .lv-pips{display:flex;gap:3px;margin:5px 0}
+  .lv-pips i{width:18px;height:7px;border-radius:99px;background:#dbe7f5}
+  .lv-pips i.on{background:linear-gradient(90deg,#ffb020,#ff8a00)}
+  .detail-card{width:min(560px,100%)!important;text-align:center}
+  .detail-card .detail-art{height:min(52vh,430px);display:flex;align-items:flex-end;justify-content:center;border-radius:18px;margin:10px 0;background:radial-gradient(circle at 50% 72%,rgba(255,255,255,.55),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.18))}
+  .detail-card .detail-art img{height:100%;max-width:96%;object-fit:contain;object-position:bottom}
+  .detail-card .detail-art.enemy img{transform:scaleX(-1)}
+  .lore-box{text-align:left;background:rgba(255,255,255,.92);color:#24365c;border-radius:16px;padding:13px 15px;margin:12px 0;line-height:1.75}
+  .lore-box .lore-title{font-weight:1000;color:#8c5a00;font-size:15px}
+  .lore-box .lore-quote{font-weight:900;color:#1663c4;margin:3px 0 7px}
+  .lore-box p{margin:0;font-size:14px}
+  @media(max-width:640px){.enhance-row{align-items:flex-start}.enhance-thumb{width:58px;height:82px;flex-basis:58px}.bottom-nav button{font-size:12px;padding-left:2px;padding-right:2px}}
 </style>
 </head>
 <body>
@@ -822,7 +846,8 @@
         <button class="menu-btn levels" data-goto="levels"><span class="mb-ico">⚑</span><span class="mb-t">關卡選擇</span><span class="mb-s">15 關地城地圖＋Lv.10 隱藏關・每關專屬場景與敵人</span></button>
         <button class="menu-btn gacha" data-goto="gacha"><span class="red-dot" id="gachaBadge">1</span><span class="mb-ico">✦</span><span class="mb-t">轉蛋召喚</span><span class="mb-s" id="lobbyGachaSub">持有轉蛋券 0 張</span></button>
         <button class="menu-btn deck" data-goto="deck"><span class="mb-ico">▦</span><span class="mb-t">牌組</span><span class="mb-s" id="lobbyDeckSub">出戰 12 枚・自由編組</span></button>
-        <button class="menu-btn dex" data-goto="dex"><span class="mb-ico">📖</span><span class="mb-t">圖鑑</span><span class="mb-s" id="lobbyDexSub">40 位可玩棋子・點卡看詳情</span></button>
+        <button class="menu-btn enhance" data-goto="enhance"><span class="mb-ico">⬆</span><span class="mb-t">強化</span><span class="mb-s" id="lobbyEnhanceSub">花金幣升級棋子・最高 Lv.10</span></button>
+        <button class="menu-btn dex" data-goto="dex"><span class="mb-ico">📖</span><span class="mb-t">圖鑑</span><span class="mb-s" id="lobbyDexSub">40 位可玩棋子・點卡看立繪與背景</span></button>
         <button class="menu-btn shop" data-goto="shop"><span class="mb-ico">◆</span><span class="mb-t">商店</span><span class="mb-s">💎 寶石換 🎟️ 轉蛋券・🪙 金幣買基礎棋子</span></button>
         <button class="menu-btn protagonist-btn" id="btnChangeProtagonist"><span class="mb-ico">★</span><span class="mb-t">更換主角</span><span class="mb-s" id="lobbyProtagonistSub">主角被動與技能即時生效</span></button>
         <button class="menu-btn story" data-goto="story"><span class="mb-ico">📖</span><span class="mb-t">主線故事</span><span class="mb-s" id="lobbyStorySub">通關後接劇情・已解鎖章節可重看</span></button>
@@ -868,7 +893,7 @@
       <h2>商店</h2>
       <p class="screen-sub">三種貨幣各有用途，兌換前會先確認、再點一次才扣款，不會誤觸。</p>
       <div class="currency-guide">
-        <div class="cg-gold"><b>🪙 金幣</b>：升級棋子（圖鑑點棋子詳情）、購買基礎棋子副本。取得：通關獎勵、寶箱格、重玩已通關關卡（獎勵減半）。</div>
+        <div class="cg-gold"><b>🪙 金幣</b>：在「強化」頁升級棋子、購買基礎棋子副本。取得：通關獎勵、寶箱格、重玩已通關關卡（獎勵減半）。</div>
         <div class="cg-gem"><b>💎 寶石</b>：兌換轉蛋券、敗北復活續戰、戰鬥中重抽手棋。取得：首次通關（2–6 顆，首領關 20 顆）、三星通關額外 +5（每關一次）、金幣兌換。</div>
         <div class="cg-ticket"><b>🎟️ 轉蛋券</b>：抽取新棋子。取得：首次通關、三星通關、首領關首通 3 張、寶石兌換。</div>
       </div>
@@ -940,11 +965,21 @@
     </div>
   </section>
 
+  <!-- 強化 -->
+  <section id="view-enhance" class="view hidden" aria-label="棋子強化">
+    <div class="card screen-card">
+      <h2>⬆ 棋子強化</h2>
+      <p class="screen-sub">花金幣升級已擁有的棋子，最高 Lv.10，HP 與攻擊／治療會成長。點強化後需再點一次確認，不會誤觸。圖鑑只看立繪與背景，升級都在這裡。</p>
+      <p class="dex-count" id="enhanceCount"></p>
+      <div class="enhance-list" id="enhanceList"></div>
+    </div>
+  </section>
+
   <!-- 圖鑑 -->
   <section id="view-dex" class="view hidden" aria-label="棋子圖鑑">
     <div class="card screen-card">
       <h2>棋子圖鑑</h2>
-      <p class="screen-sub">共 40 位可玩棋子（英雄 3＋基礎 10＋轉蛋 27）與 16 位敵方棋子（含首領）。三位英雄只有所選主角初始擁有，另外兩位是轉蛋 SR。所有棋子不論是否擁有都直接顯示彩色立繪，未擁有的會標示取得方式。未擁有的棋子標示取得方式：部分基礎棋子通關指定關卡解鎖，不必只靠轉蛋。點卡片看詳情，黃格小圖是棋步範圍（黑格是棋子本身）。</p>
+      <p class="screen-sub">共 40 位可玩棋子（英雄 3＋基礎 10＋轉蛋 27）與 16 位敵方棋子（含首領）。三位英雄只有所選主角初始擁有，另外兩位是轉蛋 SR。所有棋子不論是否擁有都直接顯示彩色立繪，未擁有的會標示取得方式。未擁有的棋子標示取得方式：部分基礎棋子通關指定關卡解鎖，不必只靠轉蛋。點卡片看大立繪、角色背景與棋步範圍；升級請到獨立的「強化」頁（黑格是棋子本身）。</p>
       <div class="dex-tools" id="dexFilter" role="group" aria-label="圖鑑分類篩選">
         <button class="chip active" data-dexfilter="all">全部</button>
         <button class="chip" data-dexfilter="hero">英雄</button>
@@ -987,7 +1022,7 @@
       <div class="help-step"><span class="hs-num">4</span><div><h3>通關、星數、轉蛋與自由編組</h3><p>通關依剩餘士氣與回合數給 1–3 星，獎勵金幣、經驗與寶石；首次通關送轉蛋券（首領關 3 張），三星再加 1 張，通關第 2／3／5 關還會解鎖新的基礎棋子（見習法師／長斧兵／僧侶）。<b>牌組完全自由編排，不是固定組合</b>：在「牌組」從已擁有棋子任意挑 12 枚，英雄可以不上場；限制是英雄與轉蛋棋子每種 1 枚、基礎每種最多 3 枚、總成本上限 21（基礎 1／R 2／英雄與 SR 3／SSR 4）。雜魚便宜好用、強力棋子成本與士氣價值高，混搭才是關鍵。</p></div></div>
       <div class="help-step"><span class="hs-num">5</span><div><h3>特殊格</h3><p><b>岩石</b>不可放置；<b>寶箱</b>我方棋子站上去得額外金幣；<b>泉水</b>站上每回合回復 8 HP；<b>火焰</b>站上攻擊 +4 但每回合扣 4 HP。每關最多 1–2 種，關卡資訊會先說明。</p></div></div>
       <div class="help-step"><span class="hs-num">6</span><div><h3>主角：被動＋主角技能</h3><p>進入遊戲先選一位主角（騎士／法師／弓手），大廳可免費更換。主角不佔牌組名額：騎士主角士氣上限 +1、技能「守護結界」全隊護盾；法師主角全隊攻擊 +2、技能「流星雨」敵方全體傷害；弓手主角全隊 20% 暴擊、技能「箭雨」隨機多段射擊。戰鬥每回合累積能量，滿 100 可在放置階段施放，一場最多 2 次。把主角本人的棋子編入牌組，該棋子另有小幅加成。<b>初始只有所選主角一位英雄</b>（牌組＝主角＋11 枚雜魚），另外兩位英雄在轉蛋 SR 池中，抽到才能編入、主角抽到升星；更換主角時新主角立刻可用，舊主角未透過轉蛋取得會離開牌組並以雜魚補滿，已取得則保留。</p></div></div>
-      <div class="help-step"><span class="hs-num">7</span><div><h3>🪙 金幣、💎 寶石、🎟️ 轉蛋券怎麼用</h3><p><b>金幣</b>升級棋子（圖鑑詳情，HP／攻擊成長）與在商店買基礎棋子副本；<b>寶石</b>在商店 30 顆換 1 張轉蛋券，戰鬥中可花 10 顆重抽手棋、敗北花 30 顆復活續戰一次；<b>轉蛋券</b>抽新棋子。取得方式：通關給金幣／經驗／寶石，首通與三星給轉蛋券，三星另給寶石 +5，重玩已通關關卡金幣經驗減半可刷金幣。<b>玩家等級獎勵：每升 1 級寶石 +10，升到 Lv.5 額外轉蛋券 +1，Lv.10 解鎖隱藏關「星界王座」。</b></p></div></div>
+      <div class="help-step"><span class="hs-num">7</span><div><h3>🪙 金幣、💎 寶石、🎟️ 轉蛋券怎麼用</h3><p><b>金幣</b>在「強化」頁升級棋子（HP／攻擊成長）與在商店買基礎棋子副本；<b>寶石</b>在商店 30 顆換 1 張轉蛋券，戰鬥中可花 10 顆重抽手棋、敗北花 30 顆復活續戰一次；<b>轉蛋券</b>抽新棋子。取得方式：通關給金幣／經驗／寶石，首通與三星給轉蛋券，三星另給寶石 +5，重玩已通關關卡金幣經驗減半可刷金幣。<b>玩家等級獎勵：每升 1 級寶石 +10，升到 Lv.5 額外轉蛋券 +1，Lv.10 解鎖隱藏關「星界王座」。</b></p></div></div>
       <div class="help-step"><span class="hs-num">8</span><div><h3>推薦兵種與推薦擺放</h3><p>關卡資訊會依敵方陣容與特殊格推薦兵種並說明理由，可一鍵套用推薦編組（成本上限內）。戰鬥選取手棋後，星星標示 1–3 個推薦放置格，理由會顯示在確認列；提示可在手棋區關閉，仍可放任意合法格。</p></div></div>
       <div class="help-step"><span class="hs-num">9</span><div><h3>第二章（第 11–15 關）</h3><p>打贏哥布林王後還有五關：先手群、毒霧消耗、雙石像鬼、雙暗影法師，最後是士氣 12 的決戰王座。建議先把常用棋子升到 Lv.3 以上、牌組成本用滿 21 再挑戰。</p></div></div>
       <div class="help-step"><span class="hs-num">10</span><div><h3>存檔備份與音效</h3><p>大廳下方可<b>匯出存檔</b>（下載 JSON 並複製代碼）、<b>匯入存檔</b>（選檔案或貼上代碼，會覆蓋目前進度）、開關<b>音效</b>，也能重看<b>新手教學</b>。換裝置前記得先匯出。</p></div></div>
@@ -1115,6 +1150,7 @@
   <button data-goto="levels"><span class="nav-ico">⚑</span>關卡</button>
   <button data-goto="gacha"><span class="nav-ico">✦</span>轉蛋</button>
   <button data-goto="deck"><span class="nav-ico">▦</span>牌組</button>
+  <button data-goto="enhance"><span class="nav-ico">⬆</span>強化</button>
   <button data-goto="dex"><span class="nav-ico">📖</span>圖鑑</button>
   <button data-goto="shop"><span class="nav-ico">◆</span>商店</button>
 </nav>
@@ -2084,6 +2120,7 @@ function finishBattle(result,reason){sfx(result==='win'?'win':(result==='lose'?'
   setHint('對局結束。可前往下一關、重打本關，或回關卡選擇／大廳。');
 }
 
+var LORE={"knight": ["守護騎士", "跟在我身後就好——我不會讓任何人倒下。", "星輝村騎士團最年輕的隊長。哥布林偷走守護旗那晚，她是第一個衝進地城的人；不是因為不害怕，而是她答應過村裡的孩子，旗子一定會回來。"], "mage": ["星空法師", "站位交給你們，剩下的交給星星吧！", "在星塔長大的占星學徒，能聽見流星墜落前的聲音。她把魔法當煙火放，笑聲比咒語還響，卻總能在最危險時算出敵人下一步的位置。"], "archer": ["森風弓手", "看見了嗎？那就是我的獵物。", "森林邊境的獵手少女，箭術是跟祖母學的。她熟悉每條獸徑與風向，加入小隊後負責偵察，也常把打到的野味分給受傷的隊友。"], "swordsman": ["中線劍士", "站穩了，就不退。", "村莊民兵出身，劍是父親留下的舊劍。沒有華麗招式，只有每天清晨揮劍一千次的習慣；中線交給他，大家都放心。"], "spearman": ["長槍兵", "我的槍，比敵人先到。", "原是城門守衛，練的是最樸素的突刺。槍尖能貫通前後兩格，他總說守門的人最懂一件事：敵人永遠不只一個。"], "cleric": ["治療牧師", "先別倒下，我馬上就到。", "小教堂的牧師，藥箱比行李還重。她記得每個隊友受過的傷，也記得誰怕苦藥；戰場上她的祈禱聲，就是小隊的定心丸。"], "rogue": ["先手盜賊", "你發現我的時候，已經太晚了。", "曾在市集靠偷麵包維生，被艾莉亞抓住後改行當斥候。手腳快、嘴更快，總搶在敵人反應前出手，戰利品卻從不私藏。"], "gob": ["地城雜兵", "咕嚕！搶旗子、搶寶藏！", "哥布林部落最普通的一員，釘頭棒是撿來的。膽子不大，但人多時特別勇敢；部落被星界意志利用後，他也成了守旗的棋子。"], "gobspear": ["哥布林槍兵", "戳戳戳！", "負責守地城走廊的哥布林，長槍比身高還長。他每天練習把槍戳直，因為隊長說戳歪了就沒晚餐。"], "slinger": ["投石手", "石頭來囉——躲好！", "躲在後排丟石頭的哥布林，口袋永遠裝滿圓石。準頭不算好，但勝在丟得快，還會邊丟邊替自己配音效。"], "shaman": ["哥布林薩滿", "祖靈說，先治傷口。", "部落的薩滿，面具是祖父傳下來的。他比其他哥布林更早察覺星界意志不對勁，卻為了保護族人，只能留在地城裡拖延。"], "captain": ["哥布林隊長", "都站好！王在看著我們！", "咕嚕霸的左右手，嗓門比力氣大。他真心相信搶旗能讓部落過上好日子，所以打起架來格外賣命，也格外好騙。"], "gobking": ["哥布林王", "旗子是我的！誰都不准搶！", "部落的王，起初只是想替族人搶一塊能安居的土地。被星界意志放大野心後變得暴躁，直到敗北才想起自己最初的願望。"], "skeleton": ["不死士兵", "……", "很久以前戰死在地城的士兵，盔甲上的徽記早已磨平。星界意志喚醒他繼續下這盤未完的棋，他只剩下揮劍的本能。"], "skelarcher": ["骷髏弓手", "……咯咯。", "生前是守塔弓手，死後仍守著同一條斜線走廊。箭越遠越準，是因為他記得塔下那片自己守了一輩子的田。"], "slime": ["黏液魔物", "噗嚕噗嚕～", "地城泉水邊長大的史萊姆，喜歡黏在寶箱上睡覺。被吵醒時會把黏液甩得到處都是，黏住敵人的腳步。"], "bat": ["洞窟蝙蝠", "吱——！", "住在地城穹頂的蝙蝠群首領，靠回聲找路。牠總從意想不到的角度切進後排，是新手小隊最頭痛的偷襲者。"], "spider": ["毒蜘蛛", "嘶嘶……", "在毒霧層織網的蜘蛛，毒液能讓獵物慢慢失去力氣。牠不愛正面衝突，喜歡等敵人自己走進十字路口。"], "warg": ["座狼", "嗷嗚——！", "被哥布林馴養的座狼，衝鋒時快得像一道灰影。牠只認餵牠肉乾的人，星界意志的命令牠其實一直半聽半懂。"], "orc": ["獸人蠻兵", "斧頭說話！", "從北方山地來的獸人傭兵，收錢辦事、從不問理由。每一斧都用盡全力，缺點是只打得到貼身的敵人。"], "darkmage": ["暗影法師", "黑暗會替我瞄準。", "曾是星塔的學者，沉迷禁忌魔法後被逐出。他投靠星界意志，只為證明自己的研究才是真理。"], "gargoyle": ["石像鬼守衛", "此路不通。", "古代地城的守門石像，被星界意志喚醒。石膚堅硬、意志更硬，誰想繞過他，他就把誰的目光全吸到自己身上。"], "vampire": ["吸血鬼貴族", "你的血，味道不錯。", "住在地城深處古堡的貴族，講究禮儀也講究晚餐。斜線是他的餐桌距離，越遠的獵物越合他的口味。"], "windrogue": ["疾風盜賊", "風都追不上我。", "小颯是跑遍三個城鎮的信差，送信途中練就一身疾風步。她加入小隊的理由很簡單：地城的路，她還沒跑過。"], "rockguard": ["岩石盾衛", "站在我後面。", "岩心來自礦山村莊，盾牌是整塊原石打磨的。話不多，但只要他站上中線，隊友就知道那一格不會失守。"], "forestarcher": ["森語弓手", "樹葉會告訴我敵人在哪。", "芽芽能聽懂森林的聲音，箭上綁著新芽。她射箭前總先向樹道謝，說借一片葉子的位置換一場勝利。"], "lancer": ["紅蓮槍騎", "紅蓮綻放之處，敵陣必破！", "緋櫻是槍騎士世家的繼承人，槍法如火焰綻放。她最討厭被當花瓶看待，所以每一槍都貫通到底、毫不留情。"], "holy": ["聖光牧師", "光會抱住你們的。", "露米是聖殿最年輕的牧師，治療時會哼搖籃曲。她的聖光不只補傷口，還會留下一層溫暖的護盾，像媽媽的擁抱。"], "thunder": ["雷霆弓手", "聽見雷聲，就已經中箭了。", "紫電在雷雨夜被閃電擊中卻毫髮無傷，從此箭上帶電。她脾氣急、箭更快，電流還會跳到旁邊的敵人身上。"], "frost": ["冰霜法師", "安靜下來，變成冰吧。", "雪乃來自雪國，說話輕聲細語，魔法卻能凍住整片戰場。她其實很怕熱，夏天總躲在地城最涼的角落。"], "shadow": ["暗影刺客", "你看見的，只是我的影子。", "夜凜是忍者里出身的刺客，任務從未失手。她加入小隊是為了贖回被星界意志奪走的里之秘卷，第一次攻擊總能全身而退。"], "shieldman": ["盾兵", "來打我啊！", "盾兵的盾比人還寬，嘲諷是他的招牌。他相信保護隊友不需要理由，只要站得夠前面、喊得夠大聲。"], "crossbowman": ["弩手", "瞄準……放！", "弩手是獵戶出身，眼睛毒、手指穩。弩箭沿直線飛，他總挑敵人排成一列時出手，說那樣比較省箭。"], "apprentice": ["見習法師", "我、我會努力的！", "剛從魔法學校畢業的見習生，法術還不穩定，距離越遠反而越準——因為他緊張時會把魔力全灌進去。通關第2關後加入小隊。"], "scout": ["斥候", "前面有敵人，我先上！", "斥候跑得比馬還快，負責探路與突襲。他總是第一個衝出去，也是第一個帶回消息的人。"], "axeman": ["長斧兵", "一斧就夠了。", "樵夫出身的長斧兵，砍樹十年練就一身蠻力。斧頭只打貼身敵人，但每一斧都像在劈最硬的橡木。通關第3關後加入。"], "monk": ["僧侶", "阿彌陀佛，傷口先止血。", "雲遊僧侶，拳腳與醫術一樣好。他貼著前線治療隊友，說修行不在山上，在需要他的地方。通關第5關後加入。"], "sakura": ["櫻花劍士", "櫻花落下之前，勝負已定。", "小櫻在櫻花樹下學劍，劍圍如花瓣紛飛。她每年春天都回故鄉看花，說劍士也要記得美好的東西。"], "alchemist": ["貓耳鍊金術士", "這瓶是治療、這瓶是爆炸——別拿錯！", "米婭的鍊金工房爆炸過三次，她卻越挫越勇。藥水瓶上貼滿標籤，戰場上攻治切換只在一念之間。"], "valkyrie": ["女武神", "英靈的榮光，與我同在！", "希格是天穹軍團的女武神，聖槍貫通敵陣、聖翼庇護自身。她來人間是為了尋找值得守護的戰士。"], "druid": ["森靈德魯伊", "森林會治癒我們。", "楓是森靈一族的德魯伊，能與藤蔓說話。治療時藤蔓輕撫傷口，攻擊時藤蔓化作鞭子，溫柔與嚴厲只差一個念頭。"], "dragon": ["龍騎少女", "菲兒的龍炎，誰擋得住！", "菲兒與幼龍一起長大，龍槍上纏著龍炎。她個性直爽，衝鋒時龍炎濺射一片，是小隊最耀眼的火力。"], "siren": ["深海歌姬", "聽我的歌，傷口會忘記疼痛。", "汐音是深海人魚歌姬，歌聲能治癒也能化作音波。她上岸是為了找一首傳說中能讓大海平靜的歌。"], "gear": ["機關砲手", "校準完畢——開火！", "小齒是工匠學徒，自己組裝了蒸氣機關砲。砲管沿直線轟擊，她每次開火前都要敲三下砲身，說是跟機器打招呼。"], "shion": ["毒霧忍者", "紫苑的花語，是『別靠近』。", "紫苑是毒術忍者，面具下從不露臉。她的毒霧先手切入後排，讓敵人在不知不覺中倒下。"], "luna": ["緋月姬", "月亮升起時，我的箭最準。", "露娜是緋月一族的公主，箭能吸取生命回補自身。她離開宮殿是為了證明，公主也能自己走完冒險的路。"], "seiei": ["星界占星師", "星星已經寫好了結局。", "星詠能讀星象預知吉凶，治療時星光化作護盾。她說星界意志的棋局，星星早就給了破解的提示。"], "tidegunner": ["水手槍手", "海風會幫我瞄準。", "小潮是漁村水手，槍法在搖晃的船上練出來，所以站得再不穩都打得準。直線射擊是他的招牌。"], "herbalist": ["採藥少女", "這株草，能救人喔。", "青青認得山裡每一種藥草，背簍永遠裝滿。她治療隊友用的是親手採的藥，效果樸實卻可靠。"], "smith": ["鐵匠學徒", "這面盾，我自己打的！", "阿鐵是鐵匠學徒，圓盾是他的畢業作品。他站前線不只是為了擋攻擊，也是為了證明自己的手藝。"], "frostfire": ["霜火雙槍", "左手冰、右手火，你選哪邊？", "凜同時修煉冰與火兩種槍術，雙槍十字貫通、霜火濺射。她說極端不是矛盾，是她的平衡之道。"], "tidepriest": ["海潮祭司", "潮汐會帶來祝福。", "珊瑚是海神殿祭司，祝福如潮水般溫柔，治療時留下護盾。她每天清晨向海祈禱，祈求小隊平安歸來。"], "windblade": ["疾風劍姬", "劍過之處，風聲先到。", "颯的劍快得只剩殘影，先手斬擊還能連鎖到旁邊的敵人。她追求的是『一劍定勝負』的極致。"], "empress": ["天穹女皇", "跪下，或退下。", "奧蕾莉亞是天穹帝國的女皇，聖光全向重擊、聖翼減傷。她親征地城，是為了奪回被星界意志偷走的帝國聖物。"], "reaper": ["冥月死神", "你的名字，在名單上了。", "諾克斯是冥界的收割者，鐮刀吸取生命、身形潛行無蹤。他加入小隊，是因為星界意志擾亂了生死簿的秩序。"], "worldtree": ["世界樹守護者", "根鬚所及，皆是我的守護。", "伊格是世界樹的化身，根鬚嘲諷敵人、樹皮減傷、枝葉濺射。他守護的不只是小隊，是整個世界的平衡。"]};
 /* ================= 圖鑑 ================= */
 function rarityBadge(type){
   var d=DEFS[type],c=catOf(type);
@@ -2170,6 +2207,60 @@ function renderDex(){
   }
   renderDeckEditor();renderGachaPool();renderHelpRanges();
 }
+
+var enhanceHighlight=null;
+function nextStatsOf(type){
+  var lv=pieceLevelOf(type);
+  if(lv>=10||!save.pieceLevel)return null;
+  save.pieceLevel[type]=lv+1;var ns=S(type);save.pieceLevel[type]=lv;return ns;
+}
+function atkLine(d,type,st){
+  if(d.pattern==='bishop')return '攻 '+((d.dmgBase||(d.chain?9:8))+st.dmgBonus)+'+'+(d.dmgPer||5)+'×距';
+  if(d.heal&&!d.atk)return '治療 '+st.heal;
+  return '攻 '+st.atk+(d.heal?'／治 '+st.heal:'');
+}
+function renderEnhance(){
+  var list=document.getElementById('enhanceList');if(!list)return;
+  var owned=playableTypes().filter(isOwned);
+  var rank={SSR:0,SR:1,R:2};
+  owned.sort(function(a,b){
+    var ra=catOf(a)==='hero'?1:(DEFS[a].rarity?rank[DEFS[a].rarity]:3);
+    var rb=catOf(b)==='hero'?1:(DEFS[b].rarity?rank[DEFS[b].rarity]:3);
+    return ra-rb||pieceLevelOf(b)-pieceLevelOf(a);
+  });
+  document.getElementById('enhanceCount').textContent='已擁有 '+owned.length+' 位可強化・持有金幣 🪙 '+save.gold+'・最高 Lv.10';
+  list.innerHTML=owned.map(function(type){
+    var d=DEFS[type],st=S(type),lv=pieceLevelOf(type),cost=upgradeCost(type),ns=nextStatsOf(type);
+    var pips='';for(var i=1;i<=10;i++)pips+='<i class="'+(i<=lv?'on':'')+'"></i>';
+    return '<div class="enhance-row'+(enhanceHighlight===type?' highlight':'')+'" id="enhance-'+type+'">'
+      +'<span class="enhance-thumb"><img src="'+d.img+'" alt="'+d.name+' 全身"></span>'
+      +'<span class="enhance-info"><span class="en-name">'+d.name+' '+rarityBadge(type)+'</span>'
+      +'<span class="en-sub" style="display:block">'+catLabel(type)+'・'+d.cls+'・Lv.'+lv+' / 10</span>'
+      +'<span class="lv-pips">'+pips+'</span>'
+      +'<span class="en-sub" style="display:block">目前：HP '+st.hp+'・'+atkLine(d,type,st)+'</span>'
+      +(ns?'<span class="en-next" style="display:block">強化後 Lv.'+(lv+1)+'：HP '+st.hp+'→'+ns.hp+'・'+atkLine(d,type,st)+'→'+atkLine(d,type,ns)+'</span>'
+          :'<span class="en-next" style="display:block">已達等級上限 Lv.10</span>')
+      +'</span>'
+      +(cost!==null?'<button type="button" class="btn btn-pass btn-small" data-enhance="'+type+'">🪙 '+cost+' 強化</button>'
+                    :'<button type="button" class="btn btn-ghost btn-small" disabled>MAX</button>')
+      +'</div>';
+  }).join('')||'<p class="screen-sub">尚未擁有可強化的棋子。</p>';
+  list.querySelectorAll('[data-enhance]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var type=btn.getAttribute('data-enhance'),cost=upgradeCost(type),lv=pieceLevelOf(type);
+      if(cost===null)return;
+      if(btn.getAttribute('data-armed')!=='1'){
+        btn.setAttribute('data-armed','1');
+        btn.textContent='確認花 '+cost+' 金幣強化「'+DEFS[type].name+'」至 Lv.'+(lv+1)+'？再點一次';
+        return;
+      }
+      if(save.gold<cost){btn.textContent='金幣不足（持有 '+save.gold+'）';btn.removeAttribute('data-armed');return;}
+      save.gold-=cost;if(!save.pieceLevel)save.pieceLevel={};save.pieceLevel[type]=lv+1;persist();
+      enhanceHighlight=type;refreshChrome();renderEnhance();renderDex();
+      var row=document.getElementById('enhance-'+type);if(row)row.scrollIntoView({block:'center'});
+    });
+  });
+}
 function showDetail(type){
   var d=DEFS[type],st=S(type),c=catOf(type);
   var owned=isOwned(type);
@@ -2179,35 +2270,31 @@ function showDetail(type){
   if(owned&&c!=='enemy'&&cost!==null){
     save.pieceLevel[type]=lv+1;nextStats=S(type);save.pieceLevel[type]=lv;
   }
+  var lore=LORE[type]||['','',''];
   card.innerHTML='<span class="rarity '+(c==='hero'?'hero-r':(d.rarity||'mob'))+'" style="font-size:14px;padding:4px 15px">'
     +(c==='hero'?'英雄・SR':(d.rarity||catLabel(type)))+'</span>'
-    +'<img src="'+d.img+'" alt="'+d.name+' 完整全身立繪"'+'>'
+    +'<div class="detail-art'+(c==='enemy'?' enemy':'')+'"><img src="'+d.img+'" alt="'+d.name+' 完整全身立繪"></div>'
     +'<h3>'+d.name+(save.protagonist===type?' <span class="hero-badge">★ 主角</span>':'')+'</h3>'
+    +'<div class="lore-box"><div class="lore-title">📖 '+lore[0]+'</div>'
+    +'<div class="lore-quote">「'+lore[1]+'」</div><p>'+lore[2]+'</p></div>'
     +'<div class="rc-sub">'+catLabel(type)+'・'+d.cls+'・'+ownedLine(type)+(inDeck?'・出戰牌組 ×'+inDeck:'')+'<br>'
     +'HP '+st.hp+'・'+atkText(d,type)+'・士氣價值 ♥ '+d.morale+(c!=='enemy'?'・編組成本 '+costOf(type)+'・入組上限 '+maxCopies(type)+' 枚':'')
-    +(owned&&c!=='enemy'?'・等級 Lv.'+lv+' / 10':'')+'<br>'
-    +(nextStats?'升級至 Lv.'+(lv+1)+'：HP '+st.hp+'→'+nextStats.hp+'、'+atkText(d,type)+'→'+(d.pattern==='bishop'?('攻 '+((d.dmgBase||(d.chain?9:8))+nextStats.dmgBonus)+'+'+(d.dmgPer||5)+'×距'):(d.heal&&!d.atk?('治療 '+nextStats.heal):('攻 '+nextStats.atk+(d.heal?'／治 '+nextStats.heal:''))))+'<br>':'')
+    +(owned&&c!=='enemy'?'・等級 Lv.'+lv+' / 10（強化請到「強化」頁）':'')+'<br>'
     +d.rangeLabel+'<br>'+d.desc+'<br>取得方式：'+obtainText(type)+'</div>'
     +rangeIconHTML(type)
     +'<div class="rc-sub" style="font-size:12px">黃格＝攻擊／治療範圍，黑格＝棋子本身</div>'
-    +(owned&&c!=='enemy'?(cost!==null
-      ?'<div class="controls"><button class="btn btn-pass" id="btnUpgrade">🪙 花 '+cost+' 金幣升級至 Lv.'+(lv+1)+'（持有 '+save.gold+'）</button></div>'
-      :'<div class="rc-sub">已達等級上限 Lv.10</div>'):'')
-    +'<div class="controls"><button class="btn btn-pass" id="btnDetailClose">關閉</button></div>';
+    +'<div class="controls">'
+    +(owned&&c!=='enemy'?'<button class="btn btn-pass" id="btnGoEnhance">⬆ 去強化</button>':'')
+    +'<button class="btn btn-ghost" id="btnDetailClose">關閉</button></div>';
   document.getElementById('detailOverlay').classList.add('show');
   document.getElementById('btnDetailClose').addEventListener('click',function(){
     document.getElementById('detailOverlay').classList.remove('show');
   });
-  var upBtn=document.getElementById('btnUpgrade');
-  if(upBtn)upBtn.addEventListener('click',function(){
-    if(upBtn.getAttribute('data-armed')!=='1'){
-      upBtn.setAttribute('data-armed','1');
-      upBtn.textContent='確認花 '+cost+' 金幣升級「'+d.name+'」至 Lv.'+(lv+1)+'？再點一次';
-      return;
-    }
-    if(save.gold<cost){upBtn.textContent='金幣不足（持有 '+save.gold+'）——通關或重玩關卡可賺金幣';return;}
-    save.gold-=cost;save.pieceLevel[type]=lv+1;persist();
-    refreshChrome();renderDex();renderGachaPool();showDetail(type);
+  var goBtn=document.getElementById('btnGoEnhance');
+  if(goBtn)goBtn.addEventListener('click',function(){
+    document.getElementById('detailOverlay').classList.remove('show');
+    enhanceHighlight=type;showView('enhance');
+    var row=document.getElementById('enhance-'+type);if(row)row.scrollIntoView({block:'center'});
   });
 }
 
@@ -2520,7 +2607,7 @@ function showView(name){
   if(!save.protagonist)name='protagonist';
   if(currentView==='battle'&&name!=='battle'&&timer){clearTimeout(timer);timer=null;if(phase==='enemy'||phase==='battle')phase='place';}
   currentView=name;
-  ['lobby','levels','gacha','deck','dex','help','battle','protagonist','shop','story'].forEach(function(v){
+  ['lobby','levels','gacha','deck','dex','enhance','help','battle','protagonist','shop','story'].forEach(function(v){
     document.getElementById('view-'+v).classList.toggle('hidden',v!==name);
   });
   document.querySelectorAll('.bottom-nav button').forEach(function(b){
@@ -2529,6 +2616,7 @@ function showView(name){
   refreshChrome();
   if(name==='levels')renderLevels();
   if(name==='dex'||name==='deck')renderDex();
+  if(name==='enhance')renderEnhance();
   if(name==='gacha'){renderGachaPool();refreshGacha();}
   if(name==='protagonist')renderProtagonist();
   if(name==='shop')renderShop();
@@ -2592,6 +2680,8 @@ function refreshChrome(){
   if(deckSub)deckSub.textContent='出戰 '+save.deck.length+' 枚・成本 '+deckCost(save.deck)+' / '+COST_CAP+'・自由編組';
   var storySub=document.getElementById('lobbyStorySub');
   if(storySub)storySub.textContent='已解鎖 '+clearedCount()+' / '+STORY.length+' 章・通關接劇情，可重看';
+  var enhSub=document.getElementById('lobbyEnhanceSub');
+  if(enhSub)enhSub.textContent='🪙 持有 '+save.gold+'・已擁有 '+playableTypes().filter(isOwned).length+' 位可強化';
   var dexSub=document.getElementById('lobbyDexSub');
   if(dexSub)dexSub.textContent=playableTypes().length+' 位可玩棋子・已擁有 '+playableTypes().filter(isOwned).length+' 位';
   document.getElementById('lobbyGachaSub').textContent='🎟️ 持有轉蛋券 '+save.tickets+' 張'+(save.tickets>0?'，可以抽了！':'，通關可獲得');
