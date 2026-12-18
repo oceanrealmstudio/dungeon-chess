@@ -2619,9 +2619,9 @@ document.getElementById('btnCancelPlace').addEventListener('click',function(){
 
 /* ================= 公會戰：玩家5 + AI隊友5 合打大Boss ================= */
 var GUILD_BOSSES=[
- {name:'咕嚕霸・巨像',imgType:'gobking',hp:850,atk:17,guard:1,splash:4,gold:500,gems:12,exp:180,tickets:1,note:'入門 Boss・佔2×2＋7菁英'},
- {name:'石像鬼君王',imgType:'gargoyle',hp:1300,atk:20,guard:2,splash:5,gold:850,gems:20,exp:300,tickets:2,note:'通關上一隻解鎖・菁英更強'},
- {name:'星界守護者',imgType:'worldtree',hp:1850,atk:24,guard:2,splash:6,gold:1300,gems:34,exp:480,tickets:3,note:'通關上一隻解鎖・最終 Boss'}
+ {name:'咕嚕霸・巨像',imgType:'gobking',hp:850,atk:17,guard:1,splash:4,gold:500,gems:12,exp:300,tickets:1,note:'入門 Boss・佔2×2＋7菁英'},
+ {name:'石像鬼君王',imgType:'gargoyle',hp:1300,atk:20,guard:2,splash:5,gold:850,gems:20,exp:500,tickets:2,note:'通關上一隻解鎖・菁英更強'},
+ {name:'星界守護者',imgType:'worldtree',hp:1850,atk:24,guard:2,splash:6,gold:1300,gems:34,exp:800,tickets:3,note:'通關上一隻解鎖・最終 Boss'}
 ];
 var guildPick=null,guildAlly=null,guildSelTier=0;
 function guildUnlocked(i){return i===0||!!(save.guild&&save.guild.cleared&&save.guild.cleared[i-1]);}
@@ -2671,7 +2671,7 @@ function renderGuild(){
     return '<button type="button" class="guild-boss'+(i===guildSelTier?' sel':'')+'" data-guildboss="'+i+'"'+(locked?' disabled':'')+'>'
       +'<img src="'+DEFS[b.imgType].img+'" alt="'+b.name+'">'
       +'<span class="gb-name">'+(locked?'🔒 ':'')+b.name+(done?' ✓已通關':'')+'</span>'
-      +'<span class="gb-sub">HP '+b.hp+'・攻 '+b.atk+'・全向2格濺射'+b.splash+'<br>'+b.note+'<br>獎勵 🪙'+b.gold+' 💎'+b.gems+' ⭐'+b.exp+(done?'':' 🎟️首通+'+b.tickets)+'</span></button>';
+      +'<span class="gb-sub">HP '+b.hp+'・攻 '+b.atk+'・全向2格濺射'+b.splash+'<br>'+b.note+'<br>'+(done?'重打獎勵 🪙'+Math.floor(b.gold/2)+' ⭐'+Math.floor(b.exp/2):'首通獎勵 🪙'+b.gold+' 💎'+b.gems+' ⭐'+b.exp+' 🎟️+'+b.tickets)+'</span></button>';
   }).join('');
   document.querySelectorAll('[data-guildboss]').forEach(function(el){
     el.addEventListener('click',function(){guildSelTier=Number(el.getAttribute('data-guildboss'));renderGuild();});
@@ -2832,7 +2832,7 @@ var LEVELS=[
  {name:'石像迴廊',moraleE:9,gold:470,exp:200,gems:8,deck:['gargoyle','gargoyle','vampire','vampire','skelarcher','skelarcher','skeleton','skeleton','darkmage','captain'],specials:[{kind:'rock',x:2,y:2},{kind:'chest',x:2,y:4}],note:'雙石像鬼嘲諷、雙吸血鬼斜線吸血，中線正中央是岩石。貫通與高傷優先，寶箱在下路。'},
  {name:'暗影祭壇・再臨',moraleE:10,gold:540,exp:230,gems:10,deck:['darkmage','darkmage','shaman','captain','orc','vampire','spider','warg','bat','gargoyle'],specials:[{kind:'flame',x:2,y:0},{kind:'spring',x:2,y:4}],note:'雙暗影法師全向 3 格火力網。英雄晚一點下、分散站位，火焰格給高傷棋子搶輸出。'},
  {name:'咕嚕霸・決戰王座',moraleE:12,gold:800,exp:320,gems:30,deck:['gobking','captain','captain','darkmage','gargoyle','vampire','shaman','orc','warg','bat'],specials:[{kind:'spring',x:2,y:2},{kind:'flame',x:2,y:0},{kind:'chest',x:2,y:4}],note:'最終首領戰：哥布林王帶雙隊長與全菁英護駕，敵方士氣 12。泉水、火焰、寶箱全在中線——搶哪一格，決定勝負。首次通關送 3 張轉蛋券與 30 寶石！'},
- {name:'星界王座',hidden:true,moraleE:14,gold:1000,exp:400,gems:50,deck:['gobking','vampire','vampire','darkmage','darkmage','gargoyle','captain','shaman','orc','bat','warg'],specials:[{kind:'rock',x:2,y:0},{kind:'flame',x:2,y:2},{kind:'spring',x:2,y:4}],note:'隱藏關（玩家 Lv.10 解鎖）：哥布林王與雙吸血鬼、雙暗影法師、石像鬼同場，敵方士氣 14。中線火焰格增傷、泉水回復、岩石擋路——把最強牌組與三星打法都拿出來！首次通關送 3 張轉蛋券與 50 寶石。'}
+ {name:'星界王座',hidden:true,moraleE:14,gold:1000,exp:600,gems:50,deck:['gobking','vampire','vampire','darkmage','darkmage','gargoyle','captain','shaman','orc','bat','warg'],specials:[{kind:'rock',x:2,y:0},{kind:'flame',x:2,y:2},{kind:'spring',x:2,y:4}],note:'隱藏關（玩家 Lv.10 解鎖）：哥布林王與雙吸血鬼、雙暗影法師、石像鬼同場，敵方士氣 14。中線火焰格增傷、泉水回復、岩石擋路——把最強牌組與三星打法都拿出來！首次通關送 3 張轉蛋券與 50 寶石。'}
 ];
 
 /* ================= 主線故事《星輝戰旗》 =================
